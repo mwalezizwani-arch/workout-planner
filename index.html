@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ali's Workout Tracker 💕</title>
+  <meta name="description" content="A beautiful workout tracker made just for Ali. Track exercises, calories, and streaks with style!">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ali's Workouts">
+  <meta name="theme-color" content="#FF6B9D">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink:        #FF6B9D;
+      --pink-deep:   #E91E8C;
+      --pink-dark:   #C2185B;
+      --pink-light:  #FFB3D1;
+      --pink-pale:   #FFF0F6;
+      --pink-card:   #FFFFFF;
+      --plum:        #3D1A2E;
+      --plum-mid:    #8B5A72;
+      --mint:        #6ECFB0;
+      --mint-bg:     #E8F8F2;
+      --shadow:      rgba(233,30,140,0.13);
+      --gold:        #FFCA28;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--pink-pale);
+      color: var(--plum);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: 3rem;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    /* ══════════════════════════════════════════
+       SPLASH SCREEN ANIMATION
+       ══════════════════════════════════════════ */
+    #splash-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 10000;
+      background: linear-gradient(160deg, #FF6B9D 0%, #E91E8C 40%, #C2185B 75%, #8B1A4A 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    /* Radial shimmer layer */
+    #splash-screen::before {
+      content: '';
+      position: absolute;
+      top: -40%; left: -40%;
+      width: 180%; height: 180%;
+      background: radial-gradient(ellipse at 40% 35%, rgba(255,255,255,0.12) 0%, transparent 60%);
+      animation: shimmerMove 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes shimmerMove {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(5%, 8%) scale(1.1); }
+    }
+
+    /* Floating cherry blossoms in splash */
+    .splash-petal {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0;
+      pointer-events: none;
+      animation: petalDrift linear forwards;
+    }
+
+    @keyframes petalDrift {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(0.5); opacity: 0; }
+      15%  { opacity: 0.7; }
+      85%  { opacity: 0.5; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(720deg) scale(1.2); opacity: 0; }
+    }
+
+    /* Main icon */
+    .splash-icon {
+      font-size: 4.5rem;
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: splashIconIn 1s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      filter: drop-shadow(0 8px 30px rgba(0,0,0,0.2));
+    }
+
+    @keyframes splashIconIn {
+      0%   { opacity: 0; transform: scale(0) rotate(-30deg); }
+      60%  { transform: scale(1.3) rotate(10deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Title text */
+    .splash-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2rem, 8vw, 3rem);
+      color: #fff;
+      text-shadow: 3px 5px 0 rgba(0,0,0,0.15), 0 0 60px rgba(255,182,213,0.5);
+      opacity: 0;
+      animation: splashTitleIn 0.8s 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    @keyframes splashTitleIn {
+      0%   { opacity: 0; transform: translateY(30px) scale(0.8); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Subtitle */
+    .splash-subtitle {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.75);
+      margin-top: 0.8rem;
+      opacity: 0;
+      animation: splashSubIn 0.6s 1.2s ease-out forwards;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    @keyframes splashSubIn {
+      0%   { opacity: 0; transform: translateY(15px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pulsing hearts ring around icon */
+    .splash-hearts {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      opacity: 0;
+      animation: heartsIn 0.8s 0.5s ease-out forwards;
+    }
+
+    @keyframes heartsIn {
+      0%   { opacity: 0; transform: scale(0.5) rotate(-20deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .splash-heart {
+      position: absolute;
+      font-size: 1.1rem;
+      animation: heartPulse 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes heartPulse {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.3); opacity: 1; }
+    }
+
+    /* Loading dots */
+    .splash-dots {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      opacity: 0;
+      animation: splashSubIn 0.4s 1.5s ease-out forwards;
+    }
+
+    .splash-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      animation: dotBounce 1.2s ease-in-out infinite;
+    }
+
+    .splash-dot:nth-child(2) { animation-delay: 0.15s; }
+    .splash-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40%           { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* ── Floating Emoji Particles ── */
+    #particles {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      font-size: 14px;
+      animation: floatUp linear infinite;
+      user-select: none;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(105vh) rotate(0deg);   opacity: 0; }
+      8%   { opacity: 0.55; }
+      92%  { opacity: 0.45; }
+      100% { transform: translateY(-80px) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(150deg, #FF6B9D 0%, #E91E8C 55%, #C2185B 100%);
+      padding: 2.2rem 1.5rem 4rem;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      border-radius: 0 0 2.8rem 2.8rem;
+      box-shadow: 0 10px 40px rgba(194,24,91,0.35);
+      overflow: hidden;
+    }
+
+    /* subtle wave shimmer behind title */
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -30%;
+      width: 160%; height: 200%;
+      background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.9rem, 6vw, 2.6rem);
+      color: #fff;
+      text-shadow: 3px 4px 0 rgba(0,0,0,0.18), 0 0 30px rgba(255,182,213,0.4);
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+      position: relative;
+    }
+
+    .header-emoji {
+      display: block;
+      font-size: 0.55em;
+      letter-spacing: 0.3em;
+      margin-bottom: 0.2rem;
+    }
+
+    .header-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .day-name {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.3rem;
+    }
+
+    .date-btn {
+      background: rgba(255,255,255,0.22);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      color: #fff;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .date-btn:hover { background: rgba(255,255,255,0.38); transform: scale(1.08); }
+    .date-btn:active { background: rgba(255,255,255,0.5); transform: scale(0.95); }
+    .date-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+    #date-display {
+      font-weight: 900;
+      color: #fff;
+      font-size: 1.05rem;
+      min-width: 170px;
+      text-align: center;
+    }
+
+    /* ── Floating Stats Card ── */
+    .stats-card {
+      background: #fff;
+      border-radius: 1.6rem;
+      margin: -2.2rem 1rem 1.5rem;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 6px 28px var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr 1px 1fr;
+      overflow: hidden;
+    }
+
+    .stat-divider { background: var(--pink-pale); }
+
+    .stat-item {
+      padding: 1rem 0.5rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--pink-deep), var(--pink-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--plum-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-top: 0.2rem;
+    }
+
+    /* ── Activity Log Section ── */
+    .activity-section {
+      margin: 0 1rem 1.25rem;
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      border-radius: 1.2rem;
+      padding: 0.9rem 1.1rem;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .activity-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--plum-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.65rem;
+    }
+
+    #activity-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      background: var(--mint-bg);
+      color: #2A9E7A;
+      animation: chipIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes chipIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .chip-empty {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--plum-mid);
+      font-style: italic;
+    }
+
+    /* ── Section Cards ── */
+    .sections {
+      padding: 0 1rem;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .section-card {
+      background: #fff;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 3px 18px var(--shadow);
+      transition: box-shadow 0.3s;
+    }
+    .section-card.complete {
+      box-shadow: 0 3px 18px rgba(110,207,176,0.25);
+    }
+
+    .section-header {
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+      border-radius: 1.5rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .section-card.open .section-header {
+      border-radius: 1.5rem 1.5rem 0 0;
+    }
+    .section-header:active { background: var(--pink-pale); }
+
+    .section-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .section-info { flex: 1; }
+
+    .section-title {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--plum);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .section-subtitle {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--plum-mid);
+      margin-top: 0.05rem;
+    }
+
+    .section-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.28rem 0.7rem;
+      border-radius: 20px;
+      background: var(--pink-pale);
+      color: var(--pink-deep);
+      white-space: nowrap;
+    }
+    .section-badge.done {
+      background: var(--mint-bg);
+      color: #2A9E7A;
+    }
+
+    .chevron {
+      color: var(--plum-mid);
+      font-size: 0.75rem;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      flex-shrink: 0;
+    }
+    .section-card.open .chevron { transform: rotate(180deg); }
+
+    /* section body */
+    .section-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+      border-top: 0px solid var(--pink-pale);
+    }
+    .section-card.open .section-body {
+      max-height: 800px;
+      border-top-width: 1px;
+    }
+
+    /* ── Exercise Rows ── */
+    .exercise-row {
+      padding: 0.85rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--pink-pale);
+      transition: background 0.2s;
+    }
+    .exercise-row:last-child { border-bottom: none; }
+
+    .exercise-row.done { background: linear-gradient(90deg,rgba(110,207,176,0.07),transparent 80%); }
+
+    /* checkmark circle */
+    .check-wrap {
+      flex-shrink: 0;
+    }
+
+    .check-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid var(--pink-light);
+      background: transparent;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      font-size: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .check-btn:hover { border-color: var(--pink); background: var(--pink-pale); }
+    .check-btn:active { transform: scale(0.9); }
+    .check-btn.checked {
+      background: var(--mint);
+      border-color: var(--mint);
+      font-size: 0.9rem;
+      animation: checkPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .check-btn.checked::after { content: '✓'; color: #fff; font-weight: 900; }
+
+    @keyframes checkPop {
+      0%   { transform: scale(0.7); }
+      60%  { transform: scale(1.3); }
+      100% { transform: scale(1.0); }
+    }
+
+    /* exercise name / cal */
+    .exercise-info { flex: 1; min-width: 0; }
+
+    .ex-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--plum);
+      transition: color 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exercise-row.done .ex-name {
+      color: var(--plum-mid);
+      text-decoration: line-through;
+      text-decoration-color: var(--mint);
+    }
+
+    .ex-cal {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--pink);
+      margin-top: 0.15rem;
+      display: flex; align-items: center; gap: 0.2rem;
+    }
+    .exercise-row.done .ex-cal { color: var(--mint); }
+
+    /* stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      background: var(--pink-pale);
+      border-radius: 25px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 36px; height: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--pink-deep);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+      line-height: 1;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .step-btn:hover  { background: rgba(233,30,140,0.1); }
+    .step-btn:active { background: rgba(233,30,140,0.22); }
+
+    .step-val {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--plum);
+      min-width: 46px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--plum);
+      color: #fff;
+      padding: 0.7rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      z-index: 500;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 8px 30px rgba(61,26,46,0.3);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── Confetti ── */
+    #confetti {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+    .cpiece {
+      position: absolute;
+      animation: cfall linear forwards;
+    }
+    @keyframes cfall {
+      0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(800deg); opacity: 0; }
+    }
+
+    /* ── Today badge ── */
+    .today-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.1rem 0.5rem;
+      border-radius: 10px;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Reset button ── */
+    .reset-row {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0 0.5rem;
+    }
+    .reset-btn {
+      background: none;
+      border: 1.5px solid var(--pink-light);
+      color: var(--plum-mid);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.5rem 1.3rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .reset-btn:hover { border-color: var(--pink); color: var(--pink-deep); }
+    .reset-btn:active { background: var(--pink-pale); }
+
+    /* ── Install prompt banner ── */
+    #install-prompt {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(135deg, var(--plum) 0%, #5C2D4A 100%);
+      color: #fff;
+      padding: 1rem 1.2rem;
+      z-index: 600;
+      align-items: center;
+      gap: 0.8rem;
+      box-shadow: 0 -4px 30px rgba(61,26,46,0.3);
+      animation: slideUpPrompt 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes slideUpPrompt {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    #install-prompt.visible { display: flex; }
+
+    .install-text {
+      flex: 1;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .install-text small {
+      display: block;
+      font-weight: 600;
+      font-size: 0.7rem;
+      opacity: 0.75;
+      margin-top: 0.15rem;
+    }
+
+    .install-btn {
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .install-btn:active { transform: scale(0.95); background: var(--pink-deep); }
+
+    .install-close {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 0.3rem;
+      line-height: 1;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 380px) {
+      .header { padding: 1.8rem 1rem 3.5rem; }
+      .header-title { font-size: 1.7rem; }
+      .stats-card { margin: -2rem 0.6rem 1.2rem; }
+      .sections { padding: 0 0.6rem; }
+      .progress-section { margin: 0 0.6rem 1rem; }
+      .ex-name { font-size: 0.82rem; }
+    }
+
+    /* Safe area insets for notched phones */
+    @supports (padding-top: env(safe-area-inset-top)) {
+      .header {
+        padding-top: calc(2.2rem + env(safe-area-inset-top));
+      }
+      #install-prompt {
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+      }
+      body {
+        padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ SPLASH SCREEN ═══════ -->
+<div id="splash-screen">
+  <div class="splash-hearts" id="splash-hearts"></div>
+  <div class="splash-icon">🌸</div>
+  <div class="splash-title">Ali's Workout Tracker</div>
+  <div class="splash-subtitle">💕 Let's glow today 💕</div>
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
+</div>
+
+<!-- ═══════ APP CONTENT ═══════ -->
+<div id="app-content" style="opacity:0; transition: opacity 0.5s ease;">
+
+<div id="particles"></div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-title">
+    <span class="header-emoji">🌸 💕 🌸</span>
+    Ali's Workout Tracker
+  </div>
+  <div class="day-name" id="day-name"></div>
+  <div class="header-date-row">
+    <button class="date-btn" id="prev-btn" aria-label="Previous day">‹</button>
+    <div id="date-display"></div>
+    <button class="date-btn" id="next-btn" aria-label="Next day">›</button>
+  </div>
+</div>
+
+<!-- Stats Card -->
+<div class="stats-card">
+  <div class="stat-item">
+    <div class="stat-value" id="stat-done">0</div>
+    <div class="stat-label">✅ Done</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="stat-cal">0</div>
+    <div class="stat-label">🔥 Calories</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="stat-streak">0</div>
+    <div class="stat-label">🌸 Streak</div>
+  </div>
+</div>
+
+<!-- Activity Log -->
+<div class="activity-section">
+  <div class="activity-label">Completed today</div>
+  <div id="activity-chips"><span class="chip-empty">Nothing ticked off yet — let's go! 💪</span></div>
+</div>
+
+<!-- Sections -->
+<div class="sections" id="sections"></div>
+
+<div class="reset-row">
+  <button class="reset-btn" id="reset-btn">🔄 Reset today's progress</button>
+</div>
+
+</div><!-- /app-content -->
+
+<!-- Toast & Confetti -->
+<div id="toast"></div>
+<div id="confetti"></div>
+
+<!-- Install Prompt -->
+<div id="install-prompt">
+  <div class="install-text">
+    🌸 Add to Home Screen
+    <small>Get the full app experience!</small>
+  </div>
+  <button class="install-btn" id="install-btn">Install</button>
+  <button class="install-close" id="install-close" aria-label="Close">✕</button>
+</div>
+
+<script>
+/* ============================================================
+   SPLASH SCREEN
+   ============================================================ */
+function initSplash() {
+  const splash = document.getElementById('splash-screen');
+  const heartsContainer = document.getElementById('splash-hearts');
+
+  // Create orbiting hearts
+  const heartEmojis = ['💕', '💗', '💖', '💝', '✨', '🌺'];
+  heartEmojis.forEach((emoji, i) => {
+    const el = document.createElement('span');
+    el.className = 'splash-heart';
+    el.textContent = emoji;
+    const angle = (i / heartEmojis.length) * Math.PI * 2;
+    const radius = 85;
+    el.style.left = `${100 + Math.cos(angle) * radius - 10}px`;
+    el.style.top = `${100 + Math.sin(angle) * radius - 10}px`;
+    el.style.animationDelay = `${i * 0.2}s`;
+    heartsContainer.appendChild(el);
+  });
+
+  // Create floating petals
+  const petalEmojis = ['🌸', '🌺', '💮', '🏵️', '✿'];
+  for (let i = 0; i < 18; i++) {
+    const petal = document.createElement('span');
+    petal.className = 'splash-petal';
+    petal.textContent = petalEmojis[i % petalEmojis.length];
+    const startX = Math.random() * 100;
+    const startY = Math.random() * 100;
+    const dx = (Math.random() - 0.5) * 200;
+    const dy = (Math.random() - 0.5) * 200;
+    petal.style.left = `${startX}%`;
+    petal.style.top = `${startY}%`;
+    petal.style.setProperty('--dx', `${dx}px`);
+    petal.style.setProperty('--dy', `${dy}px`);
+    petal.style.animationDuration = `${3 + Math.random() * 4}s`;
+    petal.style.animationDelay = `${Math.random() * 2}s`;
+    petal.style.fontSize = `${1 + Math.random() * 1.5}rem`;
+    splash.appendChild(petal);
+  }
+
+  // Dismiss splash after animation completes
+  setTimeout(() => {
+    splash.classList.add('hide');
+    document.getElementById('app-content').style.opacity = '1';
+    setTimeout(() => {
+      splash.style.display = 'none';
+    }, 800);
+  }, 2800);
+}
+
+/* ============================================================
+   WORKOUT DATA
+   ============================================================ */
+const WORKOUTS = [
+  {
+    id: 'abs', label: 'Abs', icon: '✨',
+    tagline: 'Core strength & stability',
+    exercises: [
+      { id: 'crunches',   name: 'Crunches',            unit: 'reps', cal: 0.30, step: 5,  def: 15 },
+      { id: 'leg_raise',  name: 'Leg Raises',           unit: 'reps', cal: 0.40, step: 5,  def: 12 },
+      { id: 'plank',      name: 'Plank Hold',           unit: 'sec',  cal: 0.083,step: 10, def: 30 },
+      { id: 'side_plank', name: 'Side Plank',           unit: 'sec',  cal: 0.067,step: 10, def: 20 },
+    ]
+  },
+  {
+    id: 'arms', label: 'Arms', icon: '💪',
+    tagline: 'Upper body power',
+    exercises: [
+      { id: 'pushups',    name: 'Push Ups',             unit: 'reps', cal: 0.50, step: 2,  def: 10 },
+      { id: 'sh_taps',    name: 'Shoulder Taps',        unit: 'reps', cal: 0.25, step: 5,  def: 20 },
+      { id: 'snow_angel', name: 'Reverse Snow Angels',  unit: 'reps', cal: 0.30, step: 5,  def: 15 },
+      { id: 'arm_circ',   name: 'Arm Circles',          unit: 'reps', cal: 0.20, step: 5,  def: 20 },
+    ]
+  },
+  {
+    id: 'legs', label: 'Legs', icon: '🦵',
+    tagline: 'Lower body & glutes',
+    exercises: [
+      { id: 'squats',      name: 'Squats',      unit: 'reps', cal: 0.50, step: 5, def: 20 },
+      { id: 'don_kicks',   name: 'Donkey Kicks',unit: 'reps', cal: 0.35, step: 5, def: 15 },
+      { id: 'hip_thrust',  name: 'Hip Thrusts', unit: 'reps', cal: 0.40, step: 5, def: 15 },
+      { id: 'sumo_squat',  name: 'Sumo Squats', unit: 'reps', cal: 0.50, step: 5, def: 15 },
+    ]
+  }
+];
+
+const ALL_EX = WORKOUTS.flatMap(g => g.exercises);
+const TOTAL  = ALL_EX.length; // 12
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let today        = dateOnly(new Date());
+let currentDate  = dateOnly(new Date());
+let openSections = { abs: true, arms: true, legs: true };
+let appData      = {};
+
+function dateOnly(d) {
+  const c = new Date(d);
+  c.setHours(0,0,0,0);
+  return c;
+}
+
+function dateKey(d) { return d.toISOString().slice(0,10); }
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================ */
+function load() {
+  try { appData = JSON.parse(localStorage.getItem('ali_workout_v3') || '{}'); } catch { appData = {}; }
+}
+function save() {
+  localStorage.setItem('ali_workout_v3', JSON.stringify(appData));
+}
+
+function getDayState(d) {
+  const k = dateKey(d);
+  if (!appData[k]) {
+    appData[k] = {};
+    ALL_EX.forEach(ex => { appData[k][ex.id] = { val: ex.def, done: false }; });
+  }
+  return appData[k];
+}
+
+/* ============================================================
+   CALCULATIONS
+   ============================================================ */
+function fmtVal(val, unit) {
+  if (unit === 'sec') {
+    if (val >= 60) {
+      const m = Math.floor(val/60), s = val%60;
+      return s ? `${m}m ${s}s` : `${m}m`;
+    }
+    return `${val}s`;
+  }
+  return `${val} reps`;
+}
+
+function exCal(ex, val) { return Math.round(ex.cal * val * 10) / 10; }
+
+function totalDone(d) {
+  const s = getDayState(d);
+  return ALL_EX.filter(ex => s[ex.id]?.done).length;
+}
+
+function totalCal(d) {
+  const s = getDayState(d);
+  let sum = 0;
+  ALL_EX.forEach(ex => { if (s[ex.id]?.done) sum += ex.cal * s[ex.id].val; });
+  return Math.round(sum);
+}
+
+function streak() {
+  let n = 0, d = dateOnly(new Date());
+  while (true) {
+    const k = dateKey(d);
+    if (!appData[k] || !Object.values(appData[k]).some(s => s.done)) break;
+    n++;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render() {
+  renderHeader();
+  renderStats();
+  renderProgress();
+  renderSections();
+}
+
+function renderHeader() {
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const isToday = dateKey(currentDate) === dateKey(today);
+  document.getElementById('day-name').textContent = DAYS[currentDate.getDay()];
+  document.getElementById('date-display').innerHTML =
+    `${MONTHS[currentDate.getMonth()]} ${currentDate.getDate()}, ${currentDate.getFullYear()}` +
+    (isToday ? '<span class="today-badge">today</span>' : '');
+  document.getElementById('next-btn').disabled = dateKey(currentDate) >= dateKey(today);
+}
+
+function renderStats() {
+  document.getElementById('stat-done').textContent = totalDone(currentDate);
+  document.getElementById('stat-cal').textContent  = totalCal(currentDate);
+  document.getElementById('stat-streak').textContent = streak();
+}
+
+function renderProgress() {
+  const ds   = getDayState(currentDate);
+  const done = ALL_EX.filter(ex => ds[ex.id]?.done);
+  const wrap = document.getElementById('activity-chips');
+  if (done.length === 0) {
+    wrap.innerHTML = '<span class="chip-empty">Nothing ticked off yet — let\'s go! 💪</span>';
+  } else {
+    wrap.innerHTML = done.map(ex => `<span class="chip">✓ ${ex.name}</span>`).join('');
+  }
+}
+
+function renderSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  const ds = getDayState(currentDate);
+
+  WORKOUTS.forEach(group => {
+    const doneCnt = group.exercises.filter(ex => ds[ex.id]?.done).length;
+    const allDone = doneCnt === group.exercises.length;
+    const isOpen  = openSections[group.id];
+
+    const card = document.createElement('div');
+    card.className = `section-card${isOpen ? ' open' : ''}${allDone ? ' complete' : ''}`;
+
+    card.innerHTML = `
+      <div class="section-header">
+        <div class="section-icon">${group.icon}</div>
+        <div class="section-info">
+          <div class="section-title">${group.label}</div>
+          <div class="section-subtitle">${group.tagline}</div>
+        </div>
+        <div class="section-badge${allDone ? ' done' : ''}">${doneCnt}/${group.exercises.length}${allDone ? ' ✓' : ''}</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="section-body">
+        ${group.exercises.map(ex => {
+          const st  = ds[ex.id];
+          const cal = exCal(ex, st.val);
+          return `
+            <div class="exercise-row${st.done ? ' done' : ''}" id="row-${ex.id}">
+              <div class="check-wrap">
+                <button class="check-btn${st.done ? ' checked' : ''}" data-id="${ex.id}" aria-label="Mark ${ex.name} done"></button>
+              </div>
+              <div class="exercise-info">
+                <div class="ex-name">${ex.name}</div>
+                <div class="ex-cal">🔥 ~${cal} cal</div>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-id="${ex.id}" data-dir="-1" aria-label="Decrease">−</button>
+                <div class="step-val" id="sv-${ex.id}">${fmtVal(st.val, ex.unit)}</div>
+                <button class="step-btn" data-id="${ex.id}" data-dir="1" aria-label="Increase">+</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+
+    /* section toggle */
+    card.querySelector('.section-header').addEventListener('click', () => {
+      openSections[group.id] = !openSections[group.id];
+      card.classList.toggle('open', openSections[group.id]);
+    });
+
+    /* check buttons */
+    card.querySelectorAll('.check-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleDone(btn.dataset.id);
+      });
+    });
+
+    /* step buttons */
+    card.querySelectorAll('.step-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        changeVal(btn.dataset.id, parseInt(btn.dataset.dir));
+      });
+    });
+
+    container.appendChild(card);
+  });
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function toggleDone(exId) {
+  const ds  = getDayState(currentDate);
+  ds[exId].done = !ds[exId].done;
+  save();
+  render();
+
+  if (ds[exId].done) {
+    const msgs = [
+      '💪 Nice one, Ali!',
+      '✨ Amazing work!',
+      '🌸 Look at you go!',
+      '🔥 Killing it today!',
+      '💕 Keep it up!'
+    ];
+    showToast(msgs[Math.floor(Math.random()*msgs.length)]);
+
+    // Check if all exercises are done
+    if (totalDone(currentDate) === TOTAL) {
+      showConfetti();
+      showToast('🎉 ALL DONE! You crushed it, Ali! 💕🌸');
+    }
+  }
+}
+
+function changeVal(exId, dir) {
+  const ex = ALL_EX.find(e => e.id === exId);
+  const ds = getDayState(currentDate);
+  ds[exId].val = Math.max(ex.step, ds[exId].val + dir * ex.step);
+  save();
+  render();
+}
+
+/* ============================================================
+   DATE NAV
+   ============================================================ */
+document.getElementById('prev-btn').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate()-1);
+  render();
+});
+document.getElementById('next-btn').addEventListener('click', () => {
+  if (dateKey(currentDate) < dateKey(today)) {
+    currentDate.setDate(currentDate.getDate()+1);
+    render();
+  }
+});
+
+/* ============================================================
+   RESET
+   ============================================================ */
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if (!confirm('Reset all exercises for this day?')) return;
+  const k = dateKey(currentDate);
+  delete appData[k];
+  save();
+  render();
+  showToast('🔄 Day reset! Fresh start!');
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+function showConfetti() {
+  const c   = document.getElementById('confetti');
+  c.innerHTML = '';
+  const cols = ['#FF6B9D','#FFB3D1','#E91E8C','#FFD700','#6ECFB0','#C2185B','#FF8FAC','#FFF0F6'];
+  for (let i = 0; i < 90; i++) {
+    const p   = document.createElement('div');
+    const sz  = Math.random()*10+5;
+    p.className = 'cpiece';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      top:-20px;
+      width:${sz}px;
+      height:${sz}px;
+      background:${cols[~~(Math.random()*cols.length)]};
+      border-radius:${Math.random()>.4?'50%':'3px'};
+      animation-duration:${2.2+Math.random()*2.5}s;
+      animation-delay:${Math.random()*1.2}s;
+    `;
+    c.appendChild(p);
+  }
+  setTimeout(() => c.innerHTML = '', 6000);
+}
+
+/* ============================================================
+   FLOATING PARTICLES
+   ============================================================ */
+function spawnParticles() {
+  const cont  = document.getElementById('particles');
+  const items = ['🌸','💕','✨','💗','🌺','💖','🌷','💝'];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    el.textContent = items[~~(Math.random()*items.length)];
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      font-size:${Math.random()*14+7}px;
+      animation-duration:${12+Math.random()*22}s;
+      animation-delay:${-Math.random()*25}s;
+    `;
+    cont.appendChild(el);
+  }
+}
+
+/* ============================================================
+   PWA: SERVICE WORKER REGISTRATION
+   ============================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+/* ============================================================
+   PWA: INSTALL PROMPT
+   ============================================================ */
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-prompt').classList.add('visible');
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    showToast('🌸 Yay! App installed!');
+  }
+  deferredPrompt = null;
+  document.getElementById('install-prompt').classList.remove('visible');
+});
+
+document.getElementById('install-close').addEventListener('click', () => {
+  document.getElementById('install-prompt').classList.remove('visible');
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-prompt').classList.remove('visible');
+  deferredPrompt = null;
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+load();
+initSplash();
+spawnParticles();
+render();
+</script>
+</body>
+</html>

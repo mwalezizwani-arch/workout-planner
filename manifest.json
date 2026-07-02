@@ -1,0 +1,18 @@
+{
+  "name": "Ali's Workout Tracker",
+  "short_name": "Ali Workouts",
+  "description": "A beautiful workout tracker made just for Ali 💕",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF0F6",
+  "theme_color": "#FF6B9D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
